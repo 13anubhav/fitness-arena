@@ -1,0 +1,551 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Arena - Bill Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            color: #e74c3c;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .tagline {
+            color: #777;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background-color: #e74c3c;
+            color: white;
+            padding: 15px 20px;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .card-body {
+            padding: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: #e74c3c;
+            outline: none;
+        }
+        
+        .btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: 600;
+        }
+        
+        .btn:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-print {
+            background-color: #3498db;
+            margin-left: 10px;
+        }
+        
+        .btn-print:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        #billOutput {
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .bill {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid #eee;
+        }
+        
+        .bill-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e74c3c;
+        }
+        
+        .bill-title {
+            font-size: 2.2rem;
+            color: #e74c3c;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+        
+        .bill-subtitle {
+            color: #777;
+            margin-bottom: 10px;
+        }
+        
+        .bill-id {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .bill-details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        
+        .bill-to, .bill-from {
+            flex: 1;
+        }
+        
+        .bill-to h3, .bill-from h3 {
+            margin-bottom: 15px;
+            color: #e74c3c;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .bill-item {
+            margin-bottom: 8px;
+        }
+        
+        .bill-item-label {
+            font-weight: 600;
+            color: #555;
+            display: inline-block;
+            width: 120px;
+            vertical-align: top;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .table th {
+            background-color: #e74c3c;
+            color: white;
+            text-align: left;
+            padding: 12px 15px;
+        }
+        
+        .table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .table tr:nth-child(even) {
+            background-color: #fdf2f1;
+        }
+        
+        .table tr:hover {
+            background-color: #fcf0ef;
+        }
+        
+        .total-row {
+            font-weight: 700;
+            background-color: #f8f8f8 !important;
+        }
+        
+        .text-right {
+            text-align: right;
+        }
+        
+        .amount-due {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f8f8;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        
+        .amount-due-label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .amount-due-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #e74c3c;
+            margin-left: 10px;
+        }
+        
+        .footer-note {
+            margin-top: 30px;
+            font-style: italic;
+            color: #777;
+            text-align: center;
+        }
+        
+        @media print {
+            .card, .btn-container {
+                border: none;
+                outline: none;
+                box-shadow: none;
+            }
+            
+            .btn-container {
+                display: none;
+            }
+            
+            body, .container {
+                background: white;
+                margin: 0;
+                padding: 10px;
+            }
+            
+            #billOutput {
+                display: block !important;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 10px;
+            }
+            
+            .bill {
+                padding: 20px;
+            }
+            
+            .bill-title {
+                font-size: 1.8rem;
+            }
+            
+            .bill-details {
+                flex-direction: column;
+            }
+            
+            .bill-to {
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">Fitness Arena</div>
+            <div class="tagline">Your Partner in Fitness Excellence</div>
+        </header>
+        
+        <div class="card">
+            <div class="card-header">
+                Gym Bill Generator
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="memberName">Member Name</label>
+                    <input type="text" id="memberName" placeholder="Enter member's full name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="memberId">Member ID</label>
+                    <input type="text" id="memberId" placeholder="Enter member ID">
+                </div>
+                
+                <div class="form-group">
+                    <label for="membershipType">Membership Type</label>
+                    <select id="membershipType">
+                        <option value="Basic">Basic - ₹1,000/month</option>
+                        <option value="Standard">Standard - ₹2,500/month</option>
+                        <option value="Premium">Premium - ₹4,000/month</option>
+                        <option value="Family">Family - ₹6,000/month</option>
+                        <option value="Student">Student - ₹1,200/month</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="month">Billing Month</label>
+                    <select id="month">
+                        <option value="January">January</option>
+                        <option value="February">February</option>
+                        <option value="March">March</option>
+                        <option value="April">April</option>
+                        <option value="May">May</option>
+                        <option value="June">June</option>
+                        <option value="July">July</option>
+                        <option value="August">August</option>
+                        <option value="September">September</option>
+                        <option value="October">October</option>
+                        <option value="November">November</option>
+                        <option value="December">December</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="year">Billing Year</label>
+                    <select id="year">
+                        <script>
+                            // Generate year options dynamically
+                            const currentYear = new Date().getFullYear();
+                            for (let i = currentYear - 2; i <= currentYear + 2; i++) {
+                                document.write(`<option value="${i}">${i}</option>`);
+                            }
+                        </script>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="text" id="phone" placeholder="Enter phone number">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="Enter email address">
+                </div>
+                
+                <div class="form-group">
+                    <label for="address">Address</label>
+                    <input type="text" id="address" placeholder="Enter full address">
+                </div>
+                
+                <div class="form-group">
+                    <label for="additionalFees">Additional Fees (₹)</label>
+                    <input type="number" id="additionalFees" placeholder="0" min="0" value="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="discount">Discount (₹)</label>
+                    <input type="number" id="discount" placeholder="0" min="0" value="0">
+                </div>
+                
+                <div class="btn-container">
+                    <button id="generateBill" class="btn">Generate Bill</button>
+                    <button id="printBill" class="btn btn-print">Print Bill</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="billOutput">
+            <div class="bill">
+                <div class="bill-header">
+                    <div class="bill-title">Fitness Arena</div>
+                    <div class="bill-subtitle">Ward no. 10, near Gayatri mandir, Sastri nagar, Nautanwa, Uttar Pradesh, Pin Code - 273164</div>
+                    <div class="bill-subtitle">Phone: +91 9315827943 </div>
+                    <div class="bill-id">Bill ID: <span id="billId">FA-00000</span></div>
+                </div>
+                
+                <div class="bill-details">
+                    <div class="bill-from">
+                    <h3>Bill From</h3>
+                    <div class="bill-item"><span class="bill-item-label">Gym Name:</span> Fitness Arena</div>
+                    <div class="bill-item"><span class="bill-item-label">Address:</span> Ward no. 10, near Gayatri mandir, Sastri nagar, Nautanwa, Uttar Pradesh 273164 </div>
+                    <div class="bill-item"><span class="bill-item-label">Phone:</span> +91  9315827943</div>
+                </div>
+                
+                    <div class="bill-to">
+                    <h3>Bill To</h3>
+                    <div class="bill-item"><span class="bill-item-label">Member Name:</span> <span id="billMemberName"></span></div>
+                    <div class="bill-item"><span class="bill-item-label">Member ID:</span> <span id="billMemberId"></span></div>
+                    <div class="bill-item"><span class="bill-item-label">Phone:</span> <span id="billPhone"></span></div>
+                    <div class="bill-item"><span class="bill-item-label">Email:</span> <span id="billEmail"></span></div>
+                    <div class="bill-item"><span class="bill-item-label">Address:</span> <span id="billAddress"></span></div>
+                </div>
+                </div>
+                
+                <div class="bill-item"><span class="bill-item-label">Billing Period:</span> <span id="billPeriod"></span></div>
+                <div class="bill-item"><span class="bill-item-label">Issue Date:</span> <span id="issueDate"></span></div>
+                
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Amount (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td id="membershipDescription">Monthly Membership Fee</td>
+                            <td id="membershipAmount">0</td>
+                        </tr>
+                        <tr>
+                            <td>Additional Fees</td>
+                            <td id="additionalFeesAmount">0</td>
+                        </tr>
+                        <tr>
+                            <td>Discount</td>
+                            <td id="discountAmount">0</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="amount-due">
+                    <span class="amount-due-label">Amount Paid:</span>
+                    <span class="amount-due-value" id="amountPaidValue">₹0</span>
+                </div>
+                
+                <div class="footer-note">
+                    Thank you for being a valued member of Fitness Arena! Payment due within 15 days of bill date.
+                    <br>
+                    For any queries, contact us or call +91 9315827943
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Generate random bill ID
+            function generateBillId() {
+                const prefix = 'FA';
+                const randomNum = Math.floor(10000 + Math.random() * 90000);
+                return `${prefix}-${randomNum}`;
+            }
+            
+            // Format currency
+            function formatCurrency(amount) {
+                return `₹${amount.toLocaleString('en-IN')}`;
+            }
+            
+            // Get today's date
+            function getCurrentDate() {
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                return new Date().toLocaleDateString('en-IN', options);
+            }
+            
+            // Membership prices
+            const membershipPrices = {
+                'Basic': 1000,
+                'Standard': 2500,
+                'Premium': 4000,
+                'Family': 6000,
+                'Student': 1200
+            };
+            
+            // Generate bill
+            document.getElementById('generateBill').addEventListener('click', function() {
+                // Get form values
+                const memberName = document.getElementById('memberName').value;
+                const memberId = document.getElementById('memberId').value;
+                const membershipType = document.getElementById('membershipType').value;
+                const month = document.getElementById('month').value;
+                const year = document.getElementById('year').value;
+                const phone = document.getElementById('phone').value;
+                const email = document.getElementById('email').value;
+                const address = document.getElementById('address').value;
+                const additionalFees = parseFloat(document.getElementById('additionalFees').value) || 0;
+                const discount = parseFloat(document.getElementById('discount').value) || 0;
+                
+                // Validate required fields
+                if (!memberName || !memberId) {
+                    alert('Please enter Member Name and Member ID');
+                    return;
+                }
+                
+                // Calculate amounts
+                const membershipAmount = membershipPrices[membershipType];
+                const totalAmount = membershipAmount + additionalFees - discount;
+                
+                // Populate bill
+                document.getElementById('billId').textContent = generateBillId();
+                document.getElementById('billMemberName').textContent = memberName;
+                document.getElementById('billMemberId').textContent = memberId;
+                document.getElementById('billPhone').textContent = phone;
+                document.getElementById('billEmail').textContent = email;
+                document.getElementById('billAddress').textContent = address;
+                document.getElementById('billPeriod').textContent = `${month} ${year}`;
+                document.getElementById('issueDate').textContent = getCurrentDate();
+                document.getElementById('membershipDescription').textContent = `${membershipType} Membership Fee`;
+                document.getElementById('membershipAmount').textContent = formatCurrency(membershipAmount);
+                document.getElementById('additionalFeesAmount').textContent = formatCurrency(additionalFees);
+                document.getElementById('discountAmount').textContent = `-${formatCurrency(discount)}`;
+                document.getElementById('amountPaidValue').textContent = formatCurrency(totalAmount);
+                
+                // Show the bill
+                document.getElementById('billOutput').style.display = 'block';
+                
+                // Scroll to bill
+                document.getElementById('billOutput').scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+            
+            // Print bill
+            document.getElementById('printBill').addEventListener('click', function() {
+                if (document.getElementById('billOutput').style.display === 'none') {
+                    alert('Please generate a bill first');
+                    return;
+                }
+                window.print();
+            });
+            
+            // Set current month and year as default
+            const currentDate = new Date();
+            const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            document.getElementById('month').value = months[currentDate.getMonth()];
+            document.getElementById('year').value = currentDate.getFullYear();
+        });
+    </script>
+</body>
+</html>
